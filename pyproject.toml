@@ -1,0 +1,12 @@
+[project]
+name = "wild-data-hub-dbt"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Kelly Lachance", email = "kelly.cheniara@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "dbt-bigquery>=1.12.5",
+]
