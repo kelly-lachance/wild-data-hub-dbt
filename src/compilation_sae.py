@@ -1,7 +1,6 @@
 import pandas as pd
 from pathlib import Path
 import os
-from dotenv import load_dotenv
 
 colonnes_utiles_mco = ["FI", "LIT_MED","JLI_MED","JOU_MED","SEJHC_MED"]
 colonnes_utiles_mcoped = ["FI", "LIT_MED_PED","JOU_MED_PED","SEJHC_MED_PED"]
@@ -51,15 +50,11 @@ sae = pd.concat([compilation_sae(a) for a in [2022,2023,2024,2025]], ignore_inde
 colonnes_utiles_sae = ["FI","DEP", "REG", "annee", "LIT_MED","JLI_MED","JOU_MED","SEJHC_MED","LIT_MED_PED","JOU_MED_PED","SEJHC_MED_PED" ,"DTHOSP_GEN", "DTHOSP_PED", "PASSU_GEN", "PASSU_PED"]
 sae_finale = sae[colonnes_utiles_sae].copy()
 
+date_min = sae["annee"].min()
+date_max = sae["annee"].max()
 dossier = "data/processed/sae/compile"
-fichier = "sae_finale.csv"
+fichier = f"sae_finale_{date_min}_{date_max}.csv"
 
 Path(dossier).mkdir(parents=True, exist_ok=True)
 chemin_complet = os.path.join(dossier, fichier)
 sae_finale.to_csv(chemin_complet, index=False)
-
-#Vérification si les LIT_MED_PED sont inclus dans LIT_MED     
-print((sae_finale.loc[sae_finale["LIT_MED"] == 0, "LIT_MED_PED"]>0).sum())
-print((sae_finale["LIT_MED_PED"] > sae_finale["LIT_MED"]).sum())
-
-print(sorted(sae_finale["DEP"].dropna().unique()))

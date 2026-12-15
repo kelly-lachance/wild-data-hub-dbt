@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: brut
+    project: vigie-hiver
+    dataset: raw_odisse
+    tables: 
+      - name: raw_ira
+        description: "Données brutes ma-region-epidemies-hivernales-ira"
+      - name: raw_sae
+        description: "Données brutes compilée SAE (DREES) années 2022 à 2025"

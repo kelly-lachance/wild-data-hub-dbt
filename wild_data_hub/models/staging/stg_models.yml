@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: stg_odisse_ira
+    description: >
+      Passages aux urgences, hospitalisations après passage et actes SOS Médecins pour IRA, 
+      par département, semaine et classe d'âge (France métropolitaine, 2022 et après), 
+      dédoublonnés sur la dernière version chargée
+    
+    columns:
+      - name: inserted_at
+        description: "Date et heure de chargement de la ligne dans BigQuery"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: row_hash_cle
+        description: "Hash des colonnes clés (dep, date_lib, categorie, indicateur). Identifiant unique d'une observation"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: row_hash_contenu
+        description: "Hash de toutes les colonnes. Change quand Odissé révise une valeur"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: annee
+        description: "Année de la semaine d'observation (ex-colonne tmp)"
+        data_tests:
+          - not_null
+
+      - name: date_lib
+        description: "Semaine ISO d'observation"
+        data_tests:
+          - not_null
+
+      - name: valeur
+        description: "Nombre d'événements observés sur la semaine pour l'indicateur et la classe d'âge"
+        data_tests:
+          - not_null
+
+      - name: unite
+        description: "Unité de mesure de la valeur"
+
+      - name: categorie
+        description: "Classe d'âge : 00-14 ans, 15-64 ans ou 65 ans ou plus"
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: ["00-14 ans", "15-64 ans", "65 ans ou plus"]
+              
+
+      - name: indicateur
+        description: "Type d'événement mesuré : passages aux urgences, hospitalisations après passage aux urgences ou actes SOS Médecins"
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: ["Hospitalisation après passages aux urgences", "Actes SOS médecins", "Passages aux urgences"]
+              
+
+      - name: dep
+        description: "Code département (INSEE, texte, 2A/2B pour la Corse)"
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','2A','2B',
+                      '21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41',
+                      '42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59','60','61','62',
+                      '63','64','65','66','67','68','69','70','71','72','73','74','75','76','77','78','79','80','81','82','83',
+                      '84','85','86','87','88','89','90','91','92','93','94','95']
+              
+      - name: reg
+        description: "Code région (INSEE, texte)"
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: ['11','24','27','28','32','44','52','53','75','76','84','93','94']
+              

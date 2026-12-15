@@ -10,11 +10,12 @@ from datetime import datetime, timezone, date
 import hashlib
 import json
 
+
 load_dotenv()
 
 client = bigquery.Client()
 TABLE_ID = "vigie-hiver.raw_odisse.raw_ira"
-COLONNES_KEY = ["dep" , "date_lib" , "categorie", "indicateur"]
+COLONNES_KEY_ODISSE = ["dep" , "date_lib" , "categorie", "indicateur"]
 
 Path("data/raw/odisse").mkdir(parents=True, exist_ok=True)
 Path("logs/").mkdir(parents=True, exist_ok=True)
@@ -27,17 +28,6 @@ logging.basicConfig(
 )
 
 ENTETES = {"User-Agent": "bootcamp-data/1.0 (+https://github.com/kelly-lachance)"}
-
-def get_date_debut_incr(table_id: str):
-    try : 
-        query = f"SELECT DATE_SUB(MAX(CAST(date AS DATE)), INTERVAL 4 WEEK) AS last_date FROM `{table_id}`"
-        results = client.query(query).result()
-        for row in results: 
-            return row.last_date 
-    except NotFound:
-        pass
-    return None
-
 
 def appeler_api(url, parametres) : 
     """Appelle l'API avec 3 tentatives, renvoie la réponse ou lève une erreur."""
@@ -63,16 +53,16 @@ def appeler_api(url, parametres) :
     logging.error(message)
     raise RuntimeError (message)
 
-def calculer_hash_cle(row: dict, cols_to_hash: list) -> str:
-    #Appliquer le hash uniquement sur les colonnes voulues
-    filtered_row = {k: row[k]for k in cols_to_hash}
-    row_str = json.dumps(filtered_row, sort_keys=True, ensure_ascii=False)
-    return hashlib.sha256(row_str.encode()).hexdigest()
 
-
-def calculer_hash_contenu(row: dict) -> str:
-    row_str = json.dumps(row, sort_keys=True, ensure_ascii=False)
-    return hashlib.sha256(row_str.encode()).hexdigest()
+def get_date_debut_incr(table_id: str):
+    try : 
+        query = f"SELECT DATE_SUB(MAX(CAST(date AS DATE)), INTERVAL 4 WEEK) AS last_date FROM `{table_id}`"
+        results = client.query(query).result()
+        for row in results: 
+            return row.last_date 
+    except NotFound:
+        pass
+    return None
 
 
 def get_existing_hashes(table_id: str) -> set:
@@ -84,12 +74,25 @@ def get_existing_hashes(table_id: str) -> set:
         return set()
 
 
+def calculer_hash_cle(row: dict, cols_to_hash: list) -> str:
+    """Appliquer le hash uniquement sur les colonnes voulues"""
+    filtered_row = {k: row[k]for k in cols_to_hash}
+    row_str = json.dumps(filtered_row, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(row_str.encode()).hexdigest()
+
+
+def calculer_hash_contenu(row: dict) -> str:
+    """Appliquer le hash sur toutes les colonnes"""
+    row_str = json.dumps(row, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(row_str.encode()).hexdigest()
+
+
 def enrichir_lignes(data: list) -> list:
     now = datetime.now(timezone.utc).isoformat()
     enriched= []
     for row in data:
         row_copy = dict(row)
-        row_copy["row_hash_cle"] = calculer_hash_cle(row, COLONNES_KEY)
+        row_copy["row_hash_cle"] = calculer_hash_cle(row, COLONNES_KEY_ODISSE)
         row_copy["row_hash_contenu"] = calculer_hash_contenu(row)
         row_copy["inserted_at"] = now
         enriched.append(row_copy)
@@ -131,7 +134,7 @@ def charger_bigquery():
         load_job = client.load_table_from_json(nouvelles, TABLE_ID, job_config = job_config)
         load_job.result() # attend la fin du job avant de continuer
 
-        logging.info(f"Succès : {len(nouvelles)} lignes insérées.")
+        logging.info(f"Succès : {len(nouvelles)} lignes odisse insérées.")
 
 
 
