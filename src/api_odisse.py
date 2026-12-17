@@ -55,6 +55,7 @@ def appeler_api(url, parametres) :
 
 
 def get_date_debut_incr(table_id: str):
+    "Récupère la dernière date chargée dans BigQuery, avec un interval de 4 semaines avant pour récupérer les potentielles révision de données dans l'API"
     try : 
         query = f"SELECT DATE_SUB(MAX(CAST(date AS DATE)), INTERVAL 4 WEEK) AS last_date FROM `{table_id}`"
         results = client.query(query).result()
@@ -88,6 +89,7 @@ def calculer_hash_contenu(row: dict) -> str:
 
 
 def enrichir_lignes(data: list) -> list:
+    """ Crée un colonne inserted_at sur la base du hash_contenu"""
     now = datetime.now(timezone.utc).isoformat()
     enriched= []
     for row in data:
@@ -139,4 +141,5 @@ def charger_bigquery():
 
 
 if __name__ == "__main__":
-    charger_bigquery()        
+    charger_bigquery()
+

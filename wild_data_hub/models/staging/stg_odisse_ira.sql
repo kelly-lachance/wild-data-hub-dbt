@@ -17,7 +17,7 @@ SELECT
     categorie, 
     indicateur,
     SAFE_CAST(dep AS STRING) AS dep,
-    SAFE_CAST(reg AS STRING) AS reg,
+    LPAD(SAFE_CAST(reg AS STRING),2,'0') AS reg,
     unite
 FROM dedoublonne
 WHERE 

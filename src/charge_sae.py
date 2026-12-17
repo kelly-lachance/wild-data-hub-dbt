@@ -1,4 +1,3 @@
-
 import logging
 from google.cloud import bigquery
 from google.api_core.exceptions import NotFound
@@ -33,9 +32,10 @@ def get_existing_hashes(table_id: str) -> set:
         return {row.row_hash_contenu for row in client.query(query).result()}
     except NotFound:                                                    #si la table n'existe pas
         return set()
+    
 
 def calculer_hash_cle(row: dict, cols_to_hash: list) -> str:
-    """Appliquer le hash uniquement sur les colonnes voulues"""
+    """Appliquer le hash uniquement sur les colonnes voulues (colonnes clés)"""
     filtered_row = {k: row[k]for k in cols_to_hash}
     row_str = json.dumps(filtered_row, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(row_str.encode()).hexdigest()
@@ -48,6 +48,7 @@ def calculer_hash_contenu(row: dict) -> str:
 
 
 def enrichir_lignes(data: list) -> list:
+    """ Crée un colonne inserted_at sur la base du hash_contenu"""
     now = datetime.now(timezone.utc).isoformat()
     enriched= []
     for row in data:
@@ -57,6 +58,7 @@ def enrichir_lignes(data: list) -> list:
         row_copy["inserted_at"] = now
         enriched.append(row_copy)
     return enriched
+
 
 def charger_bigquery():
     liste_incr = sorted(glob.glob("data/processed/sae/compile/sae_finale_2022_*.csv"))
